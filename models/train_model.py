@@ -29,7 +29,7 @@ def create_model(num_classes):
     )
     return model
 
-def train(model, train_loader, val_loader, num_epochs=10, lr=1e-4):
+def train(model, train_loader, val_loader, num_epochs=10, lr=1e-4, out_path="weights/resnet50_medical.pth"):
     device = get_device()
     model.to(device)
 
@@ -54,8 +54,10 @@ def train(model, train_loader, val_loader, num_epochs=10, lr=1e-4):
 
         validate(model, val_loader, device)
 
-    torch.save(model.state_dict(), "resnet50_medical.pth")
-    print("✅ Model saved as resnet50_medical.pth")
+    import os
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    torch.save(model.cpu().state_dict(), out_path)
+    print(f"Model saved to {out_path}")
 
 def validate(model, val_loader, device):
     model.eval()
