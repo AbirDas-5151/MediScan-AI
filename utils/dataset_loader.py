@@ -6,14 +6,16 @@ from torchvision import transforms
 from torch.utils.data import Dataset
 from PIL import Image
 
+from utils.classes import CLASS_CODES
+
 class HAM10000Dataset(Dataset):
     def __init__(self, csv_file, image_dirs, transform=None):
         self.data = pd.read_csv(csv_file)
         self.image_dirs = image_dirs
         self.transform = transform
 
-        # Create a mapping from label name to numeric class
-        self.label_map = {label: idx for idx, label in enumerate(self.data['dx'].unique())}
+        # Fixed label order shared with the app (utils/classes.py)
+        self.label_map = {label: idx for idx, label in enumerate(CLASS_CODES)}
         self.data['label'] = self.data['dx'].map(self.label_map)
 
     def __len__(self):

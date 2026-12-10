@@ -1,139 +1,66 @@
-# MediScan-AI — Skin Disease Classification with Explainable AI
+# MediScan-AI: Skin Lesion Classification with Grad-CAM
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue)]()
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-red)]()
-[![Streamlit](https://img.shields.io/badge/Streamlit-App-red)]()
-[![Medical Imaging](https://img.shields.io/badge/Domain-Dermatology-green)]()
+[![Model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Model-Abir9%2Fmediscan--resnet50--ham10000-yellow)](https://huggingface.co/Abir9/mediscan-resnet50-ham10000)
+[![Python](https://img.shields.io/badge/Python-3.9+-blue)](requirements.txt)
+[![Streamlit](https://img.shields.io/badge/App-Streamlit-ff4b4b)](app.py)
 
-## Overview
+A Streamlit app that classifies dermoscopic images of skin lesions into the 7 HAM10000 categories and shows a **Grad-CAM** heatmap of the region that drove each prediction.
 
-**MediScan-AI** is an end-to-end **skin disease classification system** built using deep learning and computer vision techniques. The project focuses on **accurate image-based diagnosis** combined with **model explainability** to improve transparency and trust in medical AI systems.
+> **Research and educational demo only.** MediScan is not a medical device and must not be used for diagnosis.
 
-This repository contains **all implementation files**, including model training, inference, explainability (Grad-CAM), and a **Streamlit-based web interface**.
+## How it works
 
----
+1. **Model:** ImageNet-pretrained ResNet-50 with a frozen backbone and a new head (2048 → 512 → 7), trained on [HAM10000](https://doi.org/10.7910/DVN/DBW86T).
+2. **Explainability:** Grad-CAM on the last ResNet block (`layer4`) shows where the model looked.
+3. **App:** upload an image → predicted class with probabilities for all 7 classes → heatmap → short description of the condition.
 
-## Problem Motivation
+Classes: actinic keratoses (akiec), basal cell carcinoma (bcc), benign keratosis-like lesions (bkl), dermatofibroma (df), melanoma (mel), melanocytic nevi (nv), vascular lesions (vasc).
 
-Early detection of skin diseases is critical, yet access to dermatological expertise is limited in many regions. MediScan-AI explores how deep learning models can assist in **automated skin condition recognition** from dermoscopic images.
-
----
-
-## Dataset
-
-* **HAM10000 (Human Against Machine with 10000 training images)**
-* Public dermoscopic image dataset
-
-⚠️ Dataset files are not included due to size and licensing constraints.
-
----
-
-## Methodology (As Implemented)
-
-### 1. Data Preprocessing
-
-* Image resizing and normalization
-* Train–validation split
-
-### 2. Model Architecture
-
-* CNN-based classifier (ResNet backbone)
-* Transfer learning using pretrained weights
-
-### 3. Training
-
-* Supervised learning
-* Cross-entropy loss
-* GPU-accelerated training
-
-### 4. Explainability
-
-* **Grad-CAM** visualization to highlight salient image regions
-* Visual explanation of model predictions
-
-### 5. Deployment
-
-* Interactive **Streamlit web application**
-* Upload image → prediction → explanation
-
----
-
-## Repository Structure
-
-```
-MediScan-AI/
-│── README.md
-│── requirements.txt
-│── app.py                 # Streamlit application
-│── model/
-│   └── trained_model.pth
-│
-│── src/
-│   ├── dataset.py
-│   ├── model.py
-│   ├── train.py
-│   ├── inference.py
-│   └── gradcam.py
-│
-│── results/
-│   ├── gradcam_examples.png
-│   └── sample_predictions.png
-```
-
----
-
-## Running the Application
-
-### 1. Install Dependencies
+## Quick start
 
 ```bash
+git clone https://github.com/AbirDas-5151/MediScan-AI.git
+cd MediScan-AI
 pip install -r requirements.txt
-```
-
-### 2. Run Streamlit App
-
-```bash
 streamlit run app.py
 ```
 
----
+The trained weights (~94 MB) are downloaded automatically from the [Hugging Face Hub](https://huggingface.co/Abir9/mediscan-resnet50-ham10000) on first run. To use your own weights, put them at `weights/resnet50_medical.pth` or set `MEDISCAN_WEIGHTS=/path/to/file.pth`.
 
-## Results
+## Train it yourself
 
-* Accurate skin disease classification on HAM10000
-* Visual explanations generated via Grad-CAM
+Download HAM10000 (metadata CSV plus the two image folders), then:
 
-Representative results are provided in the `results/` directory.
+```bash
+python train.py --metadata data/HAM10000_metadata.csv \
+    --images data/HAM10000_images_part_1 data/HAM10000_images_part_2 \
+    --epochs 10
+```
 
----
+This saves the weights to `weights/resnet50_medical.pth`, which the app picks up automatically.
+
+## Project structure
+
+```
+MediScan-AI/
+├── app.py                  # Streamlit app
+├── train.py                # training entry point
+├── models/train_model.py   # ResNet-50 model and training loop
+├── utils/
+│   ├── classes.py          # the 7 classes, in model output order
+│   ├── dataset_loader.py   # HAM10000 dataset
+│   ├── gradcam.py          # Grad-CAM
+│   └── weights.py          # loads weights (local file or Hugging Face Hub)
+├── disease_info/           # short descriptions shown in the app
+└── requirements.txt
+```
 
 ## Limitations
 
-* Research / educational use only
-* Not intended for clinical diagnosis
-* Dataset-specific evaluation
-
----
-
-## Why This Project Matters
-
-This project demonstrates:
-
-* Applied deep learning in medical imaging
-* Integration of **explainable AI** techniques
-* End-to-end ML system development (training → deployment)
-
-It complements research-focused repositories by showcasing **practical deployment skills**.
-
----
+- No held-out test results yet. HAM10000 is heavily imbalanced (about 67% nevi), so the evaluation to add is balanced accuracy, macro-F1 and a confusion matrix.
+- Trained only on dermoscopic images, so phone photos of skin are out of distribution.
+- The split is random by image, not by lesion, so images of the same lesion can appear in both train and validation sets.
 
 ## Author
 
-**Abir Das**
-AI Researcher | Medical Imaging & Explainable AI
-
----
-
-## License
-
-For academic and educational use.
+**Abir Das** · [LinkedIn](https://www.linkedin.com/in/abirdas-ai) · [Google Scholar](https://scholar.google.com/citations?user=MlEmmggAAAAJ)

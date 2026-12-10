@@ -19,3 +19,8 @@ __pycache__/
 *.log
 *.tmp
      
+
+# Model weights and data (weights are on the Hugging Face Hub)
+weights/
+data/
+*.pth
